@@ -46,9 +46,11 @@ export default function OfficerSidebar({ userProfile, pendingCounts = {} }) {
       {/* Brand Header */}
       <div className="h-16 px-6 flex items-center justify-between border-b border-white/10">
         <Link href="/petugas/dashboard" className="flex items-center gap-2.5 font-extrabold text-base tracking-tight">
-          <span className="w-8 h-8 rounded-lg bg-[#f2a33a] text-[#16222b] grid place-items-center text-sm font-black shadow-xs">
-            ▣
-          </span>
+          <img
+            src="/logo.png"
+            alt="Logo SewaAset"
+            className="h-9 w-auto object-contain"
+          />
           <div className="flex flex-col leading-none">
             <span className="text-white text-base">SewaAset</span>
             <span className="text-[10px] text-[#f2a33a] font-semibold tracking-wider uppercase mt-0.5">Portal Petugas</span>

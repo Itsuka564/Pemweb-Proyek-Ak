@@ -7,20 +7,11 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div className="md:col-span-2 space-y-3">
             <div className="flex items-center gap-2.5">
-              <span className="w-7 h-7 rounded-lg bg-[#f2a33a] text-[#16222b] grid place-items-center shadow-xs">
-                <svg
-                  className="w-3.5 h-3.5 text-[#16222b]"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect width="18" height="18" x="3" y="3" rx="3" />
-                  <rect width="8" height="8" x="8" y="8" rx="1" fill="currentColor" />
-                </svg>
-              </span>
+              <img
+                src="/logo.png"
+                alt="Logo SewaAset"
+                className="h-9 w-auto object-contain"
+              />
               <span className="font-extrabold text-base text-[#0a4a56]">SewaAset</span>
             </div>
             <p className="text-xs text-[#5a6b78] max-w-sm leading-relaxed">

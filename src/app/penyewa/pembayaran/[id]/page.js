@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -10,11 +11,12 @@ import { getPaymentAndContractByRentalId } from "@/lib/db/payments";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
-  title: "Pembayaran Sewa Aset (Midtrans) — Kelompok 10",
-  description: "Gerbang pembayaran sewa aset resmi dengan Midtrans Payment Gateway.",
+  title: "Pembayaran Sewa Aset (Xendit) — Kelompok 10",
+  description: "Gerbang pembayaran sewa aset resmi dengan Xendit Payment Gateway.",
 };
 
 async function PaymentContent({ paramsPromise }) {
+  await connection();
   const { id } = await paramsPromise;
 
   const supabase = await createClient();
@@ -44,7 +46,13 @@ async function PaymentContent({ paramsPromise }) {
   }
 
   // Jika transaksi sudah lunas, alihkan kembali ke halaman detail
-  if (tx.status === "dibayar" || tx.status === "sedang_disewa" || tx.status === "selesai") {
+  if (
+    paymentInfo.payment?.status === "dikonfirmasi" ||
+    tx.status === "sedang_disewa" ||
+    tx.status === "dikembalikan" ||
+    tx.status === "dibayar" ||
+    tx.status === "selesai"
+  ) {
     redirect(`/penyewa/transaksi/${tx.id}`);
   }
 
@@ -81,7 +89,7 @@ export default function PaymentPage({ params }) {
             Pembayaran Sewa Aset
           </h1>
           <p className="text-xs text-[#5a6b78] mt-1">
-            Pembayaran terenkripsi dan diverifikasi otomatis melalui Midtrans Sandbox.
+            Pembayaran terenkripsi dan diverifikasi otomatis melalui Xendit Payment Gateway.
           </p>
         </div>
 

@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import crypto from "node:crypto";
-import { verifyWebhookSignature, createSnapTransaction } from "../src/lib/midtrans/client.js";
+import { verifyWebhookSignature } from "../src/lib/midtrans/client.js";
+import { verifyXenditCallbackToken } from "../src/lib/xendit/client.js";
 
 console.log("==================================================");
 console.log("UNIT TEST: SISTEM PEMBAYARAN & WEBHOOK MIDTRANS (AUDIT & HARDENING)");
@@ -202,6 +203,32 @@ assert.strictEqual(checkContractEligibility("dibatalkan"), false, "Status 'dibat
 
 console.log("Test 8: Format nomor kontrak & validasi kelayakan penerbitan PKS -> PASS");
 
+// ----------------------------------------------------
+// Test 9: Verifikasi Xendit x-callback-token (timing-safe)
+// ----------------------------------------------------
+const validXenditToken = "xnd_cb_test_token_123456789";
+assert.strictEqual(
+  verifyXenditCallbackToken({ receivedToken: validXenditToken, expectedToken: validXenditToken }),
+  true,
+  "Callback token Xendit yang cocok harus bernilai true"
+);
+assert.strictEqual(
+  verifyXenditCallbackToken({ receivedToken: "salah_token", expectedToken: validXenditToken }),
+  false,
+  "Callback token Xendit yang salah harus ditolak"
+);
+assert.strictEqual(
+  verifyXenditCallbackToken({ receivedToken: "", expectedToken: validXenditToken }),
+  false,
+  "Callback token Xendit kosong harus ditolak"
+);
+assert.strictEqual(
+  verifyXenditCallbackToken({ receivedToken: validXenditToken, expectedToken: "your-xendit-callback-token" }),
+  false,
+  "Placeholder callback token Xendit harus ditolak"
+);
+console.log("Test 9: Verifikasi x-callback-token Xendit (timing-safe) -> PASS");
+
 console.log("--------------------------------------------------");
-console.log("SELURUH 8 PENGUJIAN UNIT MIDTRANS BERHASIL (ALL PASS)!");
+console.log("SELURUH 9 PENGUJIAN UNIT PAYMENT & WEBHOOK BERHASIL (ALL PASS)!");
 console.log("--------------------------------------------------");

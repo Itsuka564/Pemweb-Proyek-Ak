@@ -365,6 +365,11 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <Link href="/admin/laporan">
+            <Button variant="outline" size="sm" className="gap-1.5 bg-white">
+              <span>📊 Laporan &amp; Excel</span>
+            </Button>
+          </Link>
           <Link href="/admin/aset/baru">
             <Button variant="accent" size="sm" className="gap-1.5">
               <DashboardIcon name="plus" className="w-3.5 h-3.5 shrink-0" />

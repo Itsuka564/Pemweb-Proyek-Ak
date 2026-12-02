@@ -3,10 +3,23 @@
 import { useState } from "react";
 import Button from "@/components/ui/Button";
 
-export default function ContractViewModal({ contract, transaction, renter }) {
+export default function ContractViewModal({
+  contract,
+  transaction,
+  renter,
+  transactionCode,
+  renterName,
+}) {
   const [isOpen, setIsOpen] = useState(false);
 
   if (!contract) return null;
+
+  const code = transaction?.code || transactionCode || "-";
+  const startDate = transaction?.startDate || "-";
+  const endDate = transaction?.endDate || "-";
+  const rentalDays = transaction?.rentalDays || 1;
+  const totalCost = transaction?.totalCost || 0;
+  const renterFullName = renter?.full_name || renterName || "Penyewa Terdaftar";
 
   const formatDate = (isoString) => {
     if (!isoString) return "-";
@@ -41,9 +54,11 @@ export default function ContractViewModal({ contract, transaction, renter }) {
           <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto border border-[#d9e1e7]">
             {/* Header Surat */}
             <div className="text-center border-b-2 border-[#0a4a56] pb-5 space-y-1">
-              <span className="w-10 h-10 rounded-xl bg-[#f2a33a] text-[#16222b] inline-grid place-items-center text-lg font-black mb-1 shadow-xs">
-                ▣
-              </span>
+              <img
+                src="/logo.png"
+                alt="SewaAset"
+                className="h-12 w-auto rounded-xl object-contain mx-auto mb-1"
+              />
               <h2 className="text-lg font-black text-[#0a4a56] tracking-tight uppercase">
                 SURAT PERJANJIAN KERJA SAMA (PKS) PENYEWAAN ASET
               </h2>
@@ -63,7 +78,7 @@ export default function ContractViewModal({ contract, transaction, renter }) {
                   <strong>PIHAK PERTAMA (PENGELOLA ASET):</strong> Entitas Pengelola Aset Daerah / Perusahaan.
                 </p>
                 <p>
-                  <strong>PIHAK KEDUA (PENYEWA):</strong> {renter?.full_name || "Penyewa Terdaftar"}.
+                  <strong>PIHAK KEDUA (PENYEWA):</strong> {renterFullName}.
                 </p>
               </div>
 
@@ -75,9 +90,9 @@ export default function ContractViewModal({ contract, transaction, renter }) {
                   PIHAK PERTAMA menyetujui untuk menyewakan aset kepada PIHAK KEDUA dengan rincian:
                 </p>
                 <ul className="list-disc list-inside space-y-1 pl-2">
-                  <li>Kode Transaksi: <strong>{transaction.code}</strong></li>
-                  <li>Periode Sewa Inklusif: <strong>{transaction.startDate}</strong> s/d <strong>{transaction.endDate}</strong> ({transaction.rentalDays} hari kalender).</li>
-                  <li>Total Biaya Sewa: <strong>{formatRupiah(transaction.totalCost)}</strong> (Lunas diverifikasi).</li>
+                  <li>Kode Transaksi: <strong>{code}</strong></li>
+                  <li>Periode Sewa Inklusif: <strong>{startDate}</strong> s/d <strong>{endDate}</strong> ({rentalDays} hari kalender).</li>
+                  <li>Total Biaya Sewa: <strong>{formatRupiah(totalCost)}</strong> (Lunas diverifikasi).</li>
                 </ul>
               </div>
 

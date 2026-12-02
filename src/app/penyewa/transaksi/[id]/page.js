@@ -72,6 +72,7 @@ async function TransactionDetailContent({ paramsPromise, searchParamsPromise }) 
   };
 
   const { payment, contract } = paymentInfo;
+  const isPaid = payment?.status === "dikonfirmasi" || tx.status === "dibayar";
 
   return (
     <div className="space-y-6">
@@ -123,7 +124,7 @@ async function TransactionDetailContent({ paramsPromise, searchParamsPromise }) 
             {tx.status === "menunggu_persetujuan" && (
               <span>⏳ Menunggu verifikasi kelayakan & persetujuan dari Admin.</span>
             )}
-            {(tx.status === "disetujui" || tx.status === "menunggu_pembayaran") && (
+            {tx.status === "disetujui" && !isPaid && (
               <span>
                 ⚠️ Disetujui! Segera selesaikan pembayaran sebelum{" "}
                 <strong className="text-[#9c2222]">
@@ -131,19 +132,19 @@ async function TransactionDetailContent({ paramsPromise, searchParamsPromise }) 
                 </strong>.
               </span>
             )}
-            {tx.status === "dibayar" && (
+            {isPaid && tx.status === "disetujui" && (
               <span>✅ Pembayaran lunas. Menunggu serah terima unit dari petugas.</span>
             )}
             {tx.status === "sedang_disewa" && (
               <span>🏢 Unit aset sedang dalam masa sewa aktif Anda.</span>
             )}
-            {tx.status === "selesai" && (
+            {(tx.status === "dikembalikan" || tx.status === "selesai") && (
               <span>📦 Periode sewa dan serah terima pengembalian telah selesai.</span>
             )}
           </div>
 
           <div className="flex items-center gap-2">
-            {(tx.status === "disetujui" || tx.status === "menunggu_pembayaran") && (
+            {tx.status === "disetujui" && !isPaid && (
               <Link href={`/penyewa/pembayaran/${tx.id}`}>
                 <Button variant="accent" size="sm">
                   Bayar Sekarang →
@@ -154,6 +155,8 @@ async function TransactionDetailContent({ paramsPromise, searchParamsPromise }) 
             {contract && (
               <ContractViewModal
                 contract={contract}
+                transaction={tx}
+                renter={{ full_name: tx.renterName }}
                 transactionCode={tx.code}
                 renterName={tx.renterName}
               />

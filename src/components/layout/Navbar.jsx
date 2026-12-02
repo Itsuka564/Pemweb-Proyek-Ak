@@ -102,12 +102,11 @@ export default function Navbar({
               href="/"
               className="flex items-center gap-2.5 font-extrabold text-lg tracking-tight group"
             >
-              <span className="w-8 h-8 rounded-lg bg-[#f2a33a] text-[#16222b] grid place-items-center text-sm font-black shadow-xs transition-transform group-hover:scale-105">
-                <svg className="w-4 h-4 text-[#16222b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <rect width="18" height="18" x="3" y="3" rx="3" />
-                  <rect width="8" height="8" x="8" y="8" rx="1" fill="currentColor" />
-                </svg>
-              </span>
+              <img
+                src="/logo.png"
+                alt="Logo SewaAset"
+                className="h-9 w-auto object-contain transition-transform group-hover:scale-105"
+              />
               <span className="text-white text-xl">SewaAset</span>
             </Link>
 

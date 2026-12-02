@@ -70,6 +70,13 @@ function NavIcon({ name, className = "w-4 h-4 shrink-0" }) {
           <line x1="3" x2="21" y1="10" y2="10" />
         </svg>
       );
+    case "laporan":
+      return (
+        <svg {...props}>
+          <path d="M3 3v18h18" />
+          <path d="m19 9-5 5-4-4-3 3" />
+        </svg>
+      );
     case "publik":
       return (
         <svg {...props}>
@@ -127,6 +134,11 @@ const ADMIN_NAV_ITEMS = [
     href: "/admin/kalender",
     icon: "kalender",
   },
+  {
+    label: "Laporan & Excel",
+    href: "/admin/laporan",
+    icon: "laporan",
+  },
 ];
 
 export default function AdminSidebar({ userProfile, pendingCounts = {} }) {
@@ -155,20 +167,11 @@ export default function AdminSidebar({ userProfile, pendingCounts = {} }) {
       {/* Brand Header */}
       <div className="h-16 px-6 flex items-center justify-between border-b border-white/10">
         <Link href="/admin/dashboard" className="flex items-center gap-2.5 font-extrabold text-base tracking-tight">
-          <span className="w-8 h-8 rounded-lg bg-[#f2a33a] text-[#16222b] grid place-items-center shadow-xs">
-            <svg
-              className="w-4 h-4 text-[#16222b]"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect width="18" height="18" x="3" y="3" rx="3" />
-              <rect width="8" height="8" x="8" y="8" rx="1" fill="currentColor" />
-            </svg>
-          </span>
+          <img
+            src="/logo.png"
+            alt="Logo SewaAset"
+            className="h-9 w-auto object-contain"
+          />
           <div className="flex flex-col leading-none">
             <span className="text-white text-base">SewaAset</span>
             <span className="text-[10px] text-[#f2a33a] font-semibold tracking-wider uppercase mt-0.5">Admin Portal</span>

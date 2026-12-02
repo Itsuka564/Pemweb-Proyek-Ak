@@ -12,6 +12,11 @@ export const metadata = {
   title: "SewaAset — Sistem Informasi Penyewaan Aset (Kelompok 10)",
   description:
     "Platform digital terintegrasi untuk pengelolaan, pengajuan, persetujuan, dan pencatatan penyewaan aset.",
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({ children }) {

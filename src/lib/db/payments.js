@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSnapTransaction, verifyWebhookSignature, getMidtransConfig } from "@/lib/midtrans/client";
+import { createXenditInvoice, verifyXenditCallbackToken, getXenditConfig } from "@/lib/xendit/client";
 
 function isLiveSupabase() {
   return Boolean(
@@ -82,12 +83,13 @@ export async function createPaymentForTransaction(transactionId, userId, userEma
     throw new Error("Total tagihan transaksi harus lebih besar dari 0.");
   }
 
-  // 2. Cek apakah sudah ada pembayaran aktif yang belum kedaluwarsa
+  // 2. Cek apakah sudah ada invoice Xendit aktif yang belum kedaluwarsa
   const { data: existingPayment } = await supabase
     .from("payments")
-    .select("id, midtrans_order_id, midtrans_token, payment_url, status, expired_at")
+    .select("id, payment_provider, midtrans_order_id, midtrans_token, payment_url, status, expired_at")
     .eq("rental_id", transactionId)
-    .eq("status", "menunggu")
+    .eq("payment_provider", "xendit")
+    .eq("status", "menunggu_konfirmasi")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -106,47 +108,50 @@ export async function createPaymentForTransaction(transactionId, userId, userEma
     }
   }
 
-  // 3. Buat order_id baru yang unik
+  // 3. Buat external_id baru yang unik
   const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
   const orderId = `PAY-${tx.transaction_code}-${randomSuffix}`;
 
-  // Siapkan item details untuk Midtrans dan pastikan jumlahnya persis sama dengan gross_amount
+  // Siapkan rincian item untuk Xendit Invoice
   let itemDetails = (tx.items || []).map((i) => ({
     id: String(i.id || "item"),
-    name: String(i.asset?.name || "Sewa Aset").substring(0, 50),
+    name: String(i.asset?.name || "Sewa Aset").substring(0, 100),
     price: Math.round(Number(i.line_total || 0)),
     quantity: 1,
   }));
 
   const itemsSum = itemDetails.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-  // Jika item rincian kosong atau jumlahnya tidak sama persis dengan total_cost,
-  // gunakan 1 entri konsolidasi resmi agar Midtrans menerima payload tanpa penolakan kalkulasi
   if (itemDetails.length === 0 || itemsSum !== grossAmount) {
     itemDetails = [
       {
         id: String(tx.id || "item-total"),
-        name: `Sewa Aset (${tx.transaction_code})`.substring(0, 50),
+        name: `Sewa Aset (${tx.transaction_code})`.substring(0, 100),
         price: grossAmount,
         quantity: 1,
       },
     ];
   }
 
-  // 4. Panggil Snap API Midtrans
-  const snapResult = await createSnapTransaction({
-    orderId,
-    grossAmount,
-    customerDetails: {
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+
+  // 4. Panggil Xendit Invoices API v2
+  const invoiceResult = await createXenditInvoice({
+    externalId: orderId,
+    amount: grossAmount,
+    payerEmail: userEmail || undefined,
+    description: `Pembayaran Sewa Aset - ${tx.transaction_code}`,
+    customer: {
       fullName: tx.renter?.full_name,
       phone: tx.renter?.phone,
-      email: userEmail || undefined,
     },
-    itemDetails,
+    items: itemDetails,
+    successRedirectUrl: `${appUrl}/penyewa/transaksi/${tx.id}`,
+    failureRedirectUrl: `${appUrl}/penyewa/pembayaran/${tx.id}`,
   });
 
   const now = new Date().toISOString();
-  const expiredAt = tx.payment_due_at || new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+  const expiredAt = invoiceResult.expiry_date || tx.payment_due_at || new Date(Date.now() + 24 * 3600 * 1000).toISOString();
 
   // 5. Simpan catatan ke tabel payments secara ketat
   const { data: paymentRecord, error: paymentError } = await supabase
@@ -155,11 +160,12 @@ export async function createPaymentForTransaction(transactionId, userId, userEma
       rental_id: tx.id,
       payer_id: tx.renter_id,
       amount: grossAmount,
-      payment_provider: "midtrans",
+      payment_provider: "xendit",
       midtrans_order_id: orderId,
-      midtrans_token: snapResult.token,
-      payment_url: snapResult.redirect_url,
-      status: "menunggu",
+      midtrans_transaction_id: invoiceResult.id,
+      midtrans_token: invoiceResult.id,
+      payment_url: invoiceResult.invoice_url,
+      status: "menunggu_konfirmasi",
       expired_at: expiredAt,
       created_at: now,
       updated_at: now,
@@ -176,8 +182,8 @@ export async function createPaymentForTransaction(transactionId, userId, userEma
     success: true,
     paymentId: paymentRecord.id,
     orderId,
-    token: snapResult.token,
-    redirectUrl: snapResult.redirect_url,
+    token: invoiceResult.id,
+    redirectUrl: invoiceResult.invoice_url,
     amount: grossAmount,
   };
 }
@@ -293,7 +299,7 @@ export async function processMidtransNotification(payload) {
   }
 
   // 4. Tentukan status baru berdasarkan status transaksi Midtrans
-  let newPaymentStatus = "menunggu";
+  let newPaymentStatus = "menunggu_konfirmasi";
   let newRentalStatus = null;
   let paidAt = null;
 
@@ -302,25 +308,23 @@ export async function processMidtransNotification(payload) {
     (transactionStatus === "capture" && fraudStatus === "accept");
 
   if (isSettled) {
-    newPaymentStatus = "dibayar";
-    newRentalStatus = "dibayar";
+    newPaymentStatus = "dikonfirmasi";
     paidAt = payload.settlement_time || now;
   } else if (transactionStatus === "expire") {
-    newPaymentStatus = "kedaluwarsa";
-    newRentalStatus = "kedaluwarsa";
+    newPaymentStatus = "ditolak";
   } else if (transactionStatus === "cancel" || transactionStatus === "deny") {
-    newPaymentStatus = "batal";
+    newPaymentStatus = "ditolak";
     newRentalStatus = "dibatalkan";
   } else if (transactionStatus === "pending") {
-    newPaymentStatus = "menunggu";
+    newPaymentStatus = "menunggu_konfirmasi";
   }
 
   const currentPaymentStatus = payment.status;
   const currentRentalStatus = payment.rental?.status;
 
   // 5. PENCEGAHAN PERUBAHAN STATUS MUNDUR / TIDAK VALID
-  // 5a. Jika pembayaran sudah lunas ('dibayar'), jangan biarkan turun kembali ke 'menunggu', 'kedaluwarsa', atau 'batal'
-  if (currentPaymentStatus === "dibayar" && newPaymentStatus !== "dibayar") {
+  // 5a. Jika pembayaran sudah lunas ('dikonfirmasi'), jangan biarkan turun kembali ke 'menunggu_konfirmasi' atau 'ditolak'
+  if (currentPaymentStatus === "dikonfirmasi" && newPaymentStatus !== "dikonfirmasi") {
     await supabase.from("payment_webhook_events").insert({
       payment_id: payment.id,
       event_key: eventKey,
@@ -329,23 +333,23 @@ export async function processMidtransNotification(payload) {
       payload,
       processed_at: now,
       created_at: now,
-      processing_error: `Perubahan status diabaikan: status pembayaran sudah 'dibayar', tidak boleh mundur ke '${newPaymentStatus}'.`,
+      processing_error: `Perubahan status diabaikan: status pembayaran sudah 'dikonfirmasi', tidak boleh mundur ke '${newPaymentStatus}'.`,
     });
 
     return {
       success: true,
       ignored: true,
-      message: `Status pembayaran saat ini sudah 'dibayar'. Notifikasi mundur '${transactionStatus}' diabaikan.`,
+      message: `Status pembayaran saat ini sudah 'dikonfirmasi'. Notifikasi mundur '${transactionStatus}' diabaikan.`,
       orderId,
       transactionStatus,
     };
   }
 
-  // 5b. Jika transaksi sewa sudah pada tahap 'dibayar', 'sedang_disewa', atau 'selesai', cegah kemunduran ke kedaluwarsa/batal
-  const FORWARD_RENTAL_STATUSES = ["dibayar", "sedang_disewa", "selesai"];
+  // 5b. Jika transaksi sewa sudah pada tahap 'disetujui', 'sedang_disewa', atau 'dikembalikan', cegah kemunduran ke dibatalkan
+  const FORWARD_RENTAL_STATUSES = ["disetujui", "sedang_disewa", "dikembalikan"];
   if (
     FORWARD_RENTAL_STATUSES.includes(currentRentalStatus) &&
-    (newRentalStatus === "kedaluwarsa" || newRentalStatus === "dibatalkan" || newRentalStatus === "menunggu_pembayaran")
+    (newRentalStatus === "dibatalkan")
   ) {
     await supabase.from("payment_webhook_events").insert({
       payment_id: payment.id,
@@ -428,13 +432,8 @@ export async function processMidtransNotification(payload) {
         changed_at: now,
       });
 
-      // 6d. HANYA terbitkan kontrak perjanjian sewa jika pembayaran terverifikasi LUNAS (settlement/capture accept)
-      if (isSettled && newRentalStatus === "dibayar") {
-        await generateContractForTransaction(payment.rental_id);
-      }
-
-      // 6e. Jika transaksi kedaluwarsa atau dibatalkan, lepaskan blokir kalender aktif
-      if (newRentalStatus === "kedaluwarsa" || newRentalStatus === "dibatalkan") {
+      // 6e. Jika transaksi dibatalkan, lepaskan blokir kalender aktif
+      if (newRentalStatus === "dibatalkan") {
         const itemIds = (payment.rental?.items || []).map((i) => i.id);
         if (itemIds.length > 0) {
           await supabase
@@ -444,6 +443,11 @@ export async function processMidtransNotification(payload) {
             .eq("status", "active");
         }
       }
+    }
+
+    // 6d. HANYA terbitkan kontrak perjanjian sewa jika pembayaran terverifikasi LUNAS (settlement/capture accept)
+    if (isSettled) {
+      await generateContractForTransaction(payment.rental_id);
     }
 
     // Semua operasi berhasil — tandai event sebagai selesai diproses
@@ -475,6 +479,217 @@ export async function processMidtransNotification(payload) {
 }
 
 /**
+ * Memproses notifikasi webhook resmi dari Xendit (Invoices Callback):
+ * - Wajib verifikasi header x-callback-token secara timing-safe
+ * - Idempotensi via tabel payment_webhook_events
+ * - Pencegahan perubahan status mundur
+ * - Otomatis terbitkan rental_contracts HANYA jika status PAID atau SETTLED
+ */
+export async function processXenditWebhook(payload, callbackToken) {
+  if (!payload || typeof payload !== "object") {
+    const error = new Error("Payload webhook Xendit tidak valid.");
+    error.status = 400;
+    throw error;
+  }
+
+  const {
+    id: invoiceId,
+    external_id: orderId,
+    status: xenditStatus,
+    payment_method: paymentMethod,
+    payment_channel: paymentChannel,
+    paid_at: paidAtRaw,
+  } = payload;
+
+  if (!orderId || !xenditStatus) {
+    const error = new Error("external_id dan status wajib ada dalam notifikasi webhook Xendit.");
+    error.status = 400;
+    throw error;
+  }
+
+  // 1. Verifikasi XENDIT_CALLBACK_TOKEN
+  const config = getXenditConfig();
+  if (!config.isCallbackConfigured || !config.callbackToken) {
+    const error = new Error(
+      "XENDIT_CALLBACK_TOKEN belum dikonfigurasi di server. Notifikasi webhook ditolak demi keamanan."
+    );
+    error.status = 401;
+    throw error;
+  }
+
+  if (!callbackToken) {
+    const error = new Error(
+      "Header x-callback-token tidak ditemukan dalam request webhook Xendit. Webhook ditolak."
+    );
+    error.status = 401;
+    throw error;
+  }
+
+  const isTokenValid = verifyXenditCallbackToken({
+    receivedToken: callbackToken,
+    expectedToken: config.callbackToken,
+  });
+
+  if (!isTokenValid) {
+    const error = new Error(
+      "Verifikasi x-callback-token Xendit gagal. Request mencurigakan ditolak."
+    );
+    error.status = 401;
+    throw error;
+  }
+
+  const supabase = await getSupabaseForPayment();
+  const now = new Date().toISOString();
+  const normalizedStatus = String(xenditStatus).toUpperCase();
+  const eventKey = `XND-${orderId}-${normalizedStatus}`;
+
+  // 2. Pemeriksaan Idempotensi melalui tabel payment_webhook_events
+  const { data: existingEvent } = await supabase
+    .from("payment_webhook_events")
+    .select("id, processed_at")
+    .eq("event_key", eventKey)
+    .not("processed_at", "is", null)
+    .maybeSingle();
+
+  if (existingEvent) {
+    return {
+      success: true,
+      alreadyProcessed: true,
+      message: "Event webhook Xendit ini telah diproses sebelumnya (idempotent).",
+      orderId,
+      transactionStatus: normalizedStatus,
+    };
+  }
+
+  // 3. Cari pembayaran berdasarkan external_id (disimpan pada midtrans_order_id)
+  const { data: payment, error: paymentLookupError } = await supabase
+    .from("payments")
+    .select(`
+      id,
+      rental_id,
+      status,
+      amount,
+      rental:rental_transactions(id, transaction_code, status, items:rental_transaction_items(id))
+    `)
+    .eq("midtrans_order_id", orderId)
+    .maybeSingle();
+
+  if (paymentLookupError || !payment) {
+    const error = new Error(`Data pembayaran dengan external_id '${orderId}' tidak ditemukan di sistem.`);
+    error.status = 404;
+    throw error;
+  }
+
+  // 4. Pemetaan status Xendit Invoice
+  let newPaymentStatus = "menunggu_konfirmasi";
+  let paidAt = null;
+  const isSettled = normalizedStatus === "PAID" || normalizedStatus === "SETTLED";
+
+  if (isSettled) {
+    newPaymentStatus = "dikonfirmasi";
+    paidAt = paidAtRaw || now;
+  } else if (normalizedStatus === "EXPIRED") {
+    newPaymentStatus = "ditolak";
+  }
+
+  // 5. Pencegahan perubahan status mundur
+  if (payment.status === "dikonfirmasi" && newPaymentStatus !== "dikonfirmasi") {
+    await supabase.from("payment_webhook_events").insert({
+      payment_id: payment.id,
+      event_key: eventKey,
+      order_id: orderId,
+      transaction_status: normalizedStatus,
+      payload,
+      processed_at: now,
+      created_at: now,
+      processing_error: `Perubahan status diabaikan: status pembayaran sudah 'dikonfirmasi', tidak boleh mundur ke '${newPaymentStatus}'.`,
+    });
+
+    return {
+      success: true,
+      ignored: true,
+      message: `Status pembayaran saat ini sudah 'dikonfirmasi'. Notifikasi mundur '${normalizedStatus}' diabaikan.`,
+      orderId,
+      transactionStatus: normalizedStatus,
+    };
+  }
+
+  // 6. Catat event webhook untuk audit
+  const { data: webhookEvent } = await supabase
+    .from("payment_webhook_events")
+    .upsert(
+      {
+        payment_id: payment.id,
+        event_key: eventKey,
+        order_id: orderId,
+        transaction_status: normalizedStatus,
+        payload,
+        processing_error: null,
+        created_at: now,
+      },
+      { onConflict: "event_key" }
+    )
+    .select("id")
+    .single();
+
+  try {
+    const paymentChannelLabel = [paymentMethod, paymentChannel].filter(Boolean).join(" - ") || null;
+
+    const paymentUpdatePayload = {
+      payment_provider: "xendit",
+      gateway_transaction_status: normalizedStatus,
+      payment_type: paymentChannelLabel,
+      midtrans_transaction_id: invoiceId || null,
+      status: newPaymentStatus,
+      gateway_response: payload,
+      updated_at: now,
+    };
+
+    if (paidAt) {
+      paymentUpdatePayload.paid_at = paidAt;
+    }
+
+    const { error: paymentUpdateError } = await supabase
+      .from("payments")
+      .update(paymentUpdatePayload)
+      .eq("id", payment.id);
+
+    if (paymentUpdateError) {
+      throw new Error(`Gagal memperbarui status pembayaran: ${paymentUpdateError.message}`);
+    }
+
+    // Terbitkan kontrak PKS secara otomatis jika pembayaran lunas
+    if (isSettled) {
+      await generateContractForTransaction(payment.rental_id);
+    }
+
+    if (webhookEvent?.id) {
+      await supabase
+        .from("payment_webhook_events")
+        .update({ processed_at: now })
+        .eq("id", webhookEvent.id);
+    }
+  } catch (processingError) {
+    console.error("Xendit webhook processing error:", processingError.message);
+    if (webhookEvent?.id) {
+      await supabase
+        .from("payment_webhook_events")
+        .update({ processing_error: processingError.message })
+        .eq("id", webhookEvent.id);
+    }
+    throw processingError;
+  }
+
+  return {
+    success: true,
+    orderId,
+    transactionStatus: normalizedStatus,
+    newPaymentStatus,
+    newRentalStatus: null,
+  };
+}
+
+/**
  * Menghasilkan kontrak perjanjian sewa (PKS) sederhana di tabel rental_contracts.
  * Kontrak HANYA dapat diterbitkan jika transaksi sewa telah berstatus 'dibayar', 'sedang_disewa', atau 'selesai'.
  */
@@ -495,10 +710,10 @@ export async function generateContractForTransaction(transactionId, creatorId = 
     throw new Error("Transaksi sewa tidak ditemukan untuk pembuatan kontrak.");
   }
 
-  const validContractStatuses = ["dibayar", "sedang_disewa", "selesai"];
+  const validContractStatuses = ["disetujui", "sedang_disewa", "dikembalikan"];
   if (!validContractStatuses.includes(tx.status)) {
     throw new Error(
-      `Kontrak tidak dapat diterbitkan untuk transaksi berstatus '${tx.status}'. Pembayaran harus diverifikasi lunas terlebih dahulu.`
+      `Kontrak tidak dapat diterbitkan untuk transaksi berstatus '${tx.status}'. Transaksi harus disetujui terlebih dahulu.`
     );
   }
 

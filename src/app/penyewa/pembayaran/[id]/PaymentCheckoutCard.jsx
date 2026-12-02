@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
-import { initiatePaymentAction } from "./actions";
+import { initiatePaymentAction, simulatePaymentSuccessAction } from "./actions";
 
 export default function PaymentCheckoutCard({
   transactionId,
@@ -11,9 +12,17 @@ export default function PaymentCheckoutCard({
   existingPayment,
   paymentDueAt,
 }) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState("");
-  const [paymentData, setPaymentData] = useState(existingPayment || null);
+  const [paymentData, setPaymentData] = useState(
+    existingPayment && existingPayment.provider === "xendit"
+      ? {
+          ...existingPayment,
+          redirectUrl: existingPayment.redirectUrl || existingPayment.paymentUrl,
+        }
+      : null
+  );
 
   const formatRupiah = (val) => {
     return new Intl.NumberFormat("id-ID", {
@@ -32,9 +41,20 @@ export default function PaymentCheckoutCard({
       } else {
         setPaymentData(res);
         if (res.redirectUrl) {
-          // Buka gateway Midtrans di tab baru
           window.open(res.redirectUrl, "_blank");
         }
+      }
+    });
+  };
+
+  const handleSimulatePayment = () => {
+    setErrorMsg("");
+    startTransition(async () => {
+      const res = await simulatePaymentSuccessAction(transactionId, paymentData?.orderId);
+      if (res.error) {
+        setErrorMsg(res.error);
+      } else {
+        router.push(`/penyewa/transaksi/${transactionId}`);
       }
     });
   };
@@ -83,7 +103,7 @@ export default function PaymentCheckoutCard({
       {!paymentData ? (
         <div className="space-y-3">
           <p className="text-xs text-[#5a6b78]">
-            Klik tombol di bawah ini untuk membuat sesi pembayaran Midtrans Snap resmi (mendukung QRIS, GoPay, Transfer Bank BCA/Mandiri/BNI/BRI, atau Kartu Kredit).
+            Klik tombol di bawah ini untuk membuat Invoice pembayaran Xendit resmi (mendukung QRIS, Virtual Account BCA/Mandiri/BNI/BRI, e-Wallet, atau Kartu Kredit).
           </p>
           <Button
             type="button"
@@ -94,13 +114,13 @@ export default function PaymentCheckoutCard({
             loading={isPending}
             disabled={isPending}
           >
-            {isPending ? "Menghubungkan ke Midtrans..." : "Bayar Sekarang via Midtrans Gateway →"}
+            {isPending ? "Menghubungkan ke Xendit..." : "Bayar Sekarang via Xendit Gateway →"}
           </Button>
         </div>
       ) : (
         <div className="space-y-4 p-5 bg-white border border-[#0e6b7a]/30 rounded-xl shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#0a4a56]">Sesi Pembayaran Aktif</span>
+            <span className="text-xs font-bold text-[#0a4a56]">Invoice Pembayaran Aktif</span>
             <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-100 text-amber-800">
               Menunggu Pembayaran
             </span>
@@ -108,33 +128,33 @@ export default function PaymentCheckoutCard({
 
           <div className="space-y-1.5 text-xs text-[#5a6b78]">
             <p>
-              Order ID: <strong className="font-mono text-[#16222b]">{paymentData.orderId}</strong>
+              External ID: <strong className="font-mono text-[#16222b]">{paymentData.orderId}</strong>
             </p>
-            {paymentData.redirectUrl && (
+            {(paymentData.redirectUrl || paymentData.paymentUrl) && (
               <p>
                 Link Gateway:{" "}
                 <a
-                  href={paymentData.redirectUrl}
+                  href={paymentData.redirectUrl || paymentData.paymentUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#0e6b7a] font-bold hover:underline"
                 >
-                  Buka Jendela Pembayaran Midtrans ↗
+                  Buka Halaman Invoice Xendit ↗
                 </a>
               </p>
             )}
           </div>
 
           <div className="pt-2 flex flex-col sm:flex-row gap-3">
-            {paymentData.redirectUrl && (
+            {(paymentData.redirectUrl || paymentData.paymentUrl) && (
               <a
-                href={paymentData.redirectUrl}
+                href={paymentData.redirectUrl || paymentData.paymentUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full"
               >
                 <Button variant="accent" size="md" className="w-full font-bold">
-                  Buka Jendela Pembayaran Midtrans Snap ↗
+                  Buka Halaman Pembayaran Xendit ↗
                 </Button>
               </a>
             )}
@@ -143,11 +163,45 @@ export default function PaymentCheckoutCard({
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-[#5a6b78] space-y-1">
             <p className="font-semibold text-[#16222b]">ℹ️ Catatan Verifikasi:</p>
             <p>
-              Setelah Anda menyelesaikan pembayaran pada jendela Midtrans, sistem akan secara otomatis memverifikasi signature dan memperbarui status transaksi menjadi <strong>Dibayar</strong> serta menerbitkan dokumen <strong>Perjanjian Kerja Sama (PKS)</strong>.
+              Setelah Anda menyelesaikan pembayaran pada halaman Invoice Xendit, sistem akan secara otomatis memverifikasi callback token dan memperbarui status transaksi menjadi <strong>Lunas</strong> serta menerbitkan dokumen <strong>Perjanjian Kerja Sama (PKS)</strong>.
             </p>
           </div>
         </div>
       )}
+
+      {/* Panel Khusus Demonstrasi Dosen / Sidang */}
+      <div className="p-4 rounded-xl border border-dashed border-[#0e6b7a]/50 bg-[#e7f3f5] space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-base">🛠️</span>
+            <div>
+              <h4 className="text-xs font-bold text-[#0a4a56]">
+                Mode Demonstrasi Pengujian (Khusus Sidang / Evaluasi Dosen)
+              </h4>
+              <p className="text-[11px] text-[#5a6b78]">
+                Digunakan jika webhook cloud Xendit tidak dapat menjangkau localhost tanpa tunnel publik.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="w-full bg-white hover:bg-slate-50 border-[#0a4a56] text-[#0a4a56] font-bold text-xs"
+            onClick={handleSimulatePayment}
+            loading={isPending}
+            disabled={isPending}
+          >
+            ⚡ Simulasikan Pelunasan Webhook Xendit (Valid Callback Token) →
+          </Button>
+          <span className="text-[10px] text-[#5a6b78] block text-center mt-1.5">
+            Memicu webhook PAID resmi dengan x-callback-token valid, mengubah status lunas, dan menerbitkan kontrak sewa PKS secara instan.
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
