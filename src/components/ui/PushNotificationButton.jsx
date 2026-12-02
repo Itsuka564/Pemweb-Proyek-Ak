@@ -13,6 +13,24 @@ function urlBase64ToUint8Array(base64String) {
   return outputArray;
 }
 
+function BellIcon({ className = "w-4 h-4 shrink-0" }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    </svg>
+  );
+}
+
+function SendIcon({ className = "w-3.5 h-3.5 shrink-0" }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m22 2-7 20-4-9-9-4Z" />
+      <path d="M22 2 11 13" />
+    </svg>
+  );
+}
+
 export default function PushNotificationButton({ className = "" }) {
   const [isSupported, setIsSupported] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
@@ -27,7 +45,6 @@ export default function PushNotificationButton({ className = "" }) {
       setIsSupported(true);
       setPermission(Notification.permission);
 
-      // Cek apakah sudah subscribe sebelumnya
       navigator.serviceWorker.ready.then((reg) => {
         reg.pushManager.getSubscription().then((sub) => {
           if (sub) {
@@ -40,12 +57,12 @@ export default function PushNotificationButton({ className = "" }) {
 
   const handleSubscribe = async () => {
     if (!isSupported) {
-      alert("Browser Anda tidak mendukung Web Push Notification.");
+      setMessage("Browser Anda tidak mendukung Web Push Notification.");
       return;
     }
 
     if (!vapidPublicKey) {
-      alert("NEXT_PUBLIC_VAPID_PUBLIC_KEY belum dikonfigurasi di .env.local.");
+      setMessage("NEXT_PUBLIC_VAPID_PUBLIC_KEY belum dikonfigurasi.");
       return;
     }
 
@@ -53,11 +70,9 @@ export default function PushNotificationButton({ className = "" }) {
     setMessage("");
 
     try {
-      // 1. Daftarkan Service Worker
       const reg = await navigator.serviceWorker.register("/sw.js");
       await navigator.serviceWorker.ready;
 
-      // 2. Minta izin notifikasi
       const perm = await Notification.requestPermission();
       setPermission(perm);
 
@@ -67,14 +82,12 @@ export default function PushNotificationButton({ className = "" }) {
         return;
       }
 
-      // 3. Daftarkan Push Subscription melalui VAPID
       const convertedKey = urlBase64ToUint8Array(vapidPublicKey);
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: convertedKey,
       });
 
-      // 4. Kirim ke backend untuk disimpan di PostgreSQL
       const res = await fetch("/api/push/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -84,7 +97,7 @@ export default function PushNotificationButton({ className = "" }) {
       const json = await res.json();
       if (res.ok && json.success) {
         setIsSubscribed(true);
-        setMessage("Notifikasi berhasil diaktifkan!");
+        setMessage("Notifikasi aktif untuk perangkat ini.");
         setTimeout(() => setMessage(""), 4000);
       } else {
         setMessage(json.error || "Gagal mendaftarkan notifikasi di server.");
@@ -122,26 +135,26 @@ export default function PushNotificationButton({ className = "" }) {
 
   const handleTestNotification = async () => {
     setLoading(true);
-    setMessage("Mengirim job ke antrean worker...");
+    setMessage("Mengirim notifikasi percobaan...");
     try {
       const res = await fetch("/api/push/test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: "Uji Notifikasi Web Push 🔔",
-          message: "Halo! Background worker berhasil memproses notifikasi antrean Anda secara asynchronous.",
+          title: "Uji Notifikasi SewaAset",
+          message: "Notifikasi SewaAset aktif di perangkat Anda. Kabar status sewa akan muncul otomatis di sini.",
           url: "/penyewa/dashboard",
         }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setMessage("Job antrean dikirim! Cek terminal worker & notifikasi browser.");
+        setMessage("Notifikasi percobaan dikirim. Periksa pemberitahuan browser Anda.");
         setTimeout(() => setMessage(""), 5000);
       } else {
-        setMessage(data.error || "Gagal mengirim tes.");
+        setMessage(data.error || "Gagal mengirim notifikasi percobaan.");
       }
     } catch (e) {
-      setMessage(e.message || "Gagal memanggil endpoint tes.");
+      setMessage(e.message || "Gagal mengirim notifikasi percobaan.");
     } finally {
       setLoading(false);
     }
@@ -161,10 +174,11 @@ export default function PushNotificationButton({ className = "" }) {
               onClick={handleUnsubscribe}
               disabled={loading}
               title="Klik untuk menonaktifkan Web Push"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#00bf8a]/20 text-[#00bf8a] border border-[#00bf8a]/40 hover:bg-[#00bf8a]/30 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#dff3e8] text-[#17633c] border border-[#b8e4cd] hover:bg-[#cdebd9] transition-colors cursor-pointer"
             >
-              <span className="w-2 h-2 rounded-full bg-[#00bf8a] animate-pulse"></span>
-              <span>🔔 Web Push Aktif</span>
+              <span className="w-2 h-2 rounded-full bg-[#17633c]" />
+              <BellIcon className="w-3.5 h-3.5" />
+              <span>Notifikasi Aktif</span>
             </button>
 
             <button
@@ -172,9 +186,9 @@ export default function PushNotificationButton({ className = "" }) {
               onClick={handleTestNotification}
               disabled={loading}
               title="Kirim notifikasi uji coba melalui background worker"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#0a4a56] hover:bg-slate-100 shadow-sm border border-[#d9e1e7] transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-[#0a4a56] hover:bg-slate-100 border border-[#d9e1e7] transition-colors cursor-pointer"
             >
-              <span>🚀</span>
+              <SendIcon />
               <span>{loading ? "Mengirim..." : "Uji Notifikasi"}</span>
             </button>
           </>
@@ -184,22 +198,22 @@ export default function PushNotificationButton({ className = "" }) {
             onClick={handleSubscribe}
             disabled={loading}
             title="Aktifkan notifikasi Web Push untuk menerima kabar sewa aset secara real-time"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0a4a56] text-white hover:bg-[#0e6b7a] shadow-sm transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-[#f2a33a] text-[#16222b] hover:bg-[#e29329] shadow-xs transition-colors cursor-pointer"
           >
-            <span>🔔</span>
-            <span>{loading ? "Mendaftarkan..." : "Aktifkan Web Push"}</span>
+            <BellIcon className="w-4 h-4" />
+            <span>{loading ? "Mendaftarkan..." : "Aktifkan Notifikasi"}</span>
           </button>
         )}
       </div>
 
       {message && (
-        <span className="text-[11px] text-[#0a4a56] font-medium bg-white px-2 py-0.5 rounded shadow">
+        <span className="text-[11px] text-[#16222b] font-medium bg-white/95 border border-slate-200 px-2.5 py-1 rounded-md shadow-xs">
           {message}
         </span>
       )}
       {permission === "denied" && (
-        <span className="text-[11px] text-red-600 font-medium">
-          Izin notifikasi diblokir di browser. Buka setelan situs untuk mengizinkan.
+        <span className="text-[11px] text-[#fadcdc] font-medium">
+          Izin notifikasi diblokir di browser. Buka pengaturan situs untuk mengizinkan.
         </span>
       )}
     </div>

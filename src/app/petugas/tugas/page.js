@@ -24,8 +24,11 @@ async function OfficerTaskList({ searchParamsPromise }) {
     >
       {tasks.length === 0 ? (
         <div className="text-center py-12 space-y-3">
-          <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 grid place-items-center text-xl mx-auto">
-            📋
+          <div className="w-12 h-12 rounded-xl bg-[#f4f7f9] text-[#5a6b78] grid place-items-center mx-auto border border-[#e9eff3]">
+            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            </svg>
           </div>
           <h4 className="text-sm font-bold text-[#16222b]">Tidak Ada Tugas</h4>
           <p className="text-xs text-[#5a6b78] max-w-sm mx-auto">
@@ -105,9 +108,9 @@ async function OfficerTaskList({ searchParamsPromise }) {
                         className="text-xs py-1 px-3"
                       >
                         {task.status === "disetujui" || task.status === "dibayar"
-                          ? "🤝 Serah Terima"
+                          ? "Serah Terima"
                           : task.status === "sedang_disewa"
-                          ? "🔄 Pengembalian"
+                          ? "Pengembalian"
                           : "Detail Berita Acara"}
                       </Button>
                     </Link>

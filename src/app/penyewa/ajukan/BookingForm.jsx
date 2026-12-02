@@ -202,15 +202,15 @@ export default function BookingForm({ availableAssets = [], initialAssetId = "",
                   {formatRupiah(grandTotal)}
                 </p>
                 <p className="text-[11px] text-[#5a6b78] mt-0.5">
-                  * Nominal resmi dihitung oleh server backend dan tidak dapat dimanipulasi dari browser.
+                  * Total biaya resmi akan dikonfirmasi sesuai tarif aset dan durasi sewa yang dipilih.
                 </p>
               </div>
 
               {/* Buffer Information Alert */}
               <div className="p-3 rounded-lg bg-[#fff0cc] border border-[#fde199] text-[11px] text-[#7a5200] space-y-1">
-                <p className="font-bold">Ketentuan Buffer Operasional:</p>
+                <p className="font-bold">Ketentuan Masa Persiapan:</p>
                 <p>
-                  Sistem otomatis menahan buffer persiapan <strong>{settings.preparation_before_days} hari sebelum</strong> dan <strong>{settings.preparation_after_days} hari sesudah</strong> sewa untuk pemeliharaan tempat.
+                  Jadwal menyertakan masa persiapan <strong>{settings.preparation_before_days} hari sebelum</strong> dan <strong>{settings.preparation_after_days} hari sesudah</strong> acara untuk pemeliharaan fasilitas.
                 </p>
               </div>
 

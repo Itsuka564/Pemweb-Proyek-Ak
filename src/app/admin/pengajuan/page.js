@@ -43,8 +43,13 @@ async function ApplicationList({ searchParamsPromise }) {
     >
       {applications.length === 0 ? (
         <div className="text-center py-12 space-y-3">
-          <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 grid place-items-center text-xl mx-auto">
-            📋
+          <div className="w-12 h-12 rounded-xl bg-[#f4f7f9] text-[#5a6b78] grid place-items-center mx-auto border border-[#e9eff3]">
+            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" x2="8" y1="13" y2="13" />
+              <line x1="16" x2="8" y1="17" y2="17" />
+            </svg>
           </div>
           <h4 className="text-sm font-bold text-[#16222b]">Tidak Ada Pengajuan Sewa</h4>
           <p className="text-xs text-[#5a6b78] max-w-sm mx-auto">

@@ -59,18 +59,18 @@ async function OfficerTaskDetailContent({ paramsPromise }) {
 
         <div className="flex items-center gap-2">
           {isHandoverReady && (
-            <span className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
-              🤝 Siap Dilakukan Serah Terima
+            <span className="text-xs font-bold text-[#17633c] bg-[#dff3e8] border border-[#b8e4cd] px-3 py-1.5 rounded-lg">
+              Siap Dilakukan Serah Terima
             </span>
           )}
           {isReturnReady && (
-            <span className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg">
-              🔄 Siap Dilakukan Pemeriksaan Pengembalian
+            <span className="text-xs font-bold text-[#7a5200] bg-[#fff0cc] border border-[#fde199] px-3 py-1.5 rounded-lg">
+              Siap Dilakukan Pemeriksaan Pengembalian
             </span>
           )}
           {isCompleted && (
-            <span className="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg">
-              ✓ Seluruh Siklus Operasional Selesai
+            <span className="text-xs font-bold text-[#3f4c57] bg-[#e6eaee] border border-[#ced6dd] px-3 py-1.5 rounded-lg">
+              Seluruh Siklus Operasional Selesai
             </span>
           )}
         </div>

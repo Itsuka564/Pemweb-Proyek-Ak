@@ -36,8 +36,11 @@ async function VerificationList({ searchParamsPromise }) {
     >
       {verifications.length === 0 ? (
         <div className="text-center py-12 space-y-3">
-          <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 grid place-items-center text-xl mx-auto">
-            🪪
+          <div className="w-12 h-12 rounded-xl bg-[#f4f7f9] text-[#5a6b78] grid place-items-center mx-auto border border-[#e9eff3]">
+            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect width="18" height="14" x="3" y="5" rx="2" />
+              <path d="M7 15h4M15 11h2M15 15h2M7 11h2" />
+            </svg>
           </div>
           <h4 className="text-sm font-bold text-[#16222b]">Tidak Ada Pengajuan Verifikasi</h4>
           <p className="text-xs text-[#5a6b78] max-w-sm mx-auto">

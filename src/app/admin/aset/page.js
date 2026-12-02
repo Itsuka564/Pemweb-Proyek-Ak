@@ -36,8 +36,11 @@ async function AssetList({ searchParamsPromise }) {
     <Card title="Daftar Master Aset Pengelola" subtitle="Semua tanah, gedung pertemuan, dan ruangan milik pengelola.">
       {assets.length === 0 ? (
         <div className="text-center py-12 space-y-3">
-          <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 grid place-items-center text-xl mx-auto">
-            🏢
+          <div className="w-12 h-12 rounded-xl bg-[#f4f7f9] text-[#5a6b78] grid place-items-center mx-auto border border-[#e9eff3]">
+            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect width="16" height="20" x="4" y="2" rx="2" />
+              <path d="M9 22v-4h6v4" />
+            </svg>
           </div>
           <h4 className="text-sm font-bold text-[#16222b]">Belum Ada Data Aset</h4>
           <p className="text-xs text-[#5a6b78] max-w-sm mx-auto">
@@ -70,8 +73,11 @@ async function AssetList({ searchParamsPromise }) {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full grid place-items-center text-slate-400 text-base">
-                            🏢
+                          <div className="w-full h-full grid place-items-center text-[#0e6b7a]/60">
+                            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <rect width="16" height="20" x="4" y="2" rx="2" />
+                              <path d="M9 22v-4h6v4" />
+                            </svg>
                           </div>
                         )}
                       </div>
@@ -137,10 +143,14 @@ export default function AdminAsetPage({ searchParams }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link href="/admin/aset/kategori">
-            <Button variant="outline" size="sm">
-              🏷️ Kategori Aset
+            <Button variant="outline" size="sm" className="gap-1.5 bg-white">
+              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z" />
+                <path d="M7 7h.01" />
+              </svg>
+              <span>Kategori Aset</span>
             </Button>
           </Link>
           <Link href="/admin/aset/baru">

@@ -62,18 +62,23 @@ export default function PaymentCheckoutCard({
   return (
     <div className="space-y-6">
       {errorMsg && (
-        <div className="p-3.5 bg-red-50 border border-red-200 text-red-800 rounded-lg text-xs font-semibold">
-          ⚠️ {errorMsg}
+        <div className="p-3.5 bg-[#fadcdc] border border-[#f5b8b8] text-[#9c2222] rounded-xl text-xs font-semibold flex items-start gap-2.5">
+          <svg className="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" x2="12" y1="8" y2="12" />
+            <line x1="12" x2="12.01" y1="16" y2="16" />
+          </svg>
+          <span>{errorMsg}</span>
         </div>
       )}
 
-      {/* Rincian Tagihan */}
-      <div className="p-5 bg-slate-50 border border-[#d9e1e7] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Invoice Summary */}
+      <div className="p-5 bg-[#fafcfd] border border-[#d9e1e7] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[11px] font-bold text-[#5a6b78] uppercase block">
+          <span className="text-xs font-semibold text-[#5a6b78] block">
             Total Tagihan Sewa Aset
           </span>
-          <span className="text-3xl font-black text-[#0a4a56] block mt-0.5">
+          <span className="text-3xl font-black text-[#0a4a56] tabular-nums block mt-1">
             {formatRupiah(totalCost)}
           </span>
           <span className="text-xs text-[#5a6b78] mt-1 block">
@@ -82,125 +87,102 @@ export default function PaymentCheckoutCard({
         </div>
 
         {paymentDueAt && (
-          <div className="sm:text-right bg-amber-50 sm:bg-transparent p-3 sm:p-0 rounded-lg border sm:border-0 border-amber-200">
-            <span className="text-[11px] font-bold text-amber-800 sm:text-[#5a6b78] uppercase block">
+          <div className="sm:text-right bg-[#fff0cc] sm:bg-transparent p-3 sm:p-0 rounded-lg border sm:border-0 border-[#fde199]">
+            <span className="text-xs font-bold text-[#7a5200] sm:text-[#5a6b78] block">
               Batas Waktu Pembayaran
             </span>
-            <span className="text-xs font-bold text-amber-900 sm:text-[#16222b] block mt-0.5">
+            <span className="text-xs font-bold text-[#7a5200] sm:text-[#16222b] tabular-nums block mt-0.5">
               {new Date(paymentDueAt).toLocaleDateString("id-ID", {
                 day: "numeric",
                 month: "short",
                 year: "numeric",
                 hour: "2-digit",
                 minute: "2-digit",
-              })} WIB
+              })}{" "}
+              WIB
             </span>
           </div>
         )}
       </div>
 
-      {/* Tombol Eksekusi Pembayaran */}
+      {/* Payment Execution */}
       {!paymentData ? (
         <div className="space-y-3">
-          <p className="text-xs text-[#5a6b78]">
-            Klik tombol di bawah ini untuk membuat Invoice pembayaran Xendit resmi (mendukung QRIS, Virtual Account BCA/Mandiri/BNI/BRI, e-Wallet, atau Kartu Kredit).
+          <p className="text-xs text-[#5a6b78] leading-relaxed">
+            Buat Invoice pembayaran Xendit resmi untuk menyelesaikan transaksi menggunakan QRIS, Virtual Account (BCA/Mandiri/BNI/BRI), e-Wallet, atau Kartu Kredit.
           </p>
           <Button
             type="button"
             variant="accent"
             size="lg"
-            className="w-full font-black text-sm"
+            className="w-full py-3.5 font-extrabold text-sm"
             onClick={handleInitiatePayment}
             loading={isPending}
             disabled={isPending}
           >
-            {isPending ? "Menghubungkan ke Xendit..." : "Bayar Sekarang via Xendit Gateway →"}
+            {isPending ? "Menyiapkan tagihan..." : "Lanjutkan ke Pembayaran"}
           </Button>
         </div>
       ) : (
-        <div className="space-y-4 p-5 bg-white border border-[#0e6b7a]/30 rounded-xl shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#0a4a56]">Invoice Pembayaran Aktif</span>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-100 text-amber-800">
+        <div className="space-y-4 p-5 bg-white border border-[#0e6b7a]/35 rounded-xl">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#0a4a56]">Tagihan Pembayaran Aktif</span>
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#fff0cc] text-[#7a5200] border border-[#fde199]">
               Menunggu Pembayaran
             </span>
           </div>
 
           <div className="space-y-1.5 text-xs text-[#5a6b78]">
             <p>
-              External ID: <strong className="font-mono text-[#16222b]">{paymentData.orderId}</strong>
+              Nomor Referensi:{" "}
+              <strong className="font-mono text-[#16222b]">{paymentData.orderId}</strong>
             </p>
-            {(paymentData.redirectUrl || paymentData.paymentUrl) && (
-              <p>
-                Link Gateway:{" "}
-                <a
-                  href={paymentData.redirectUrl || paymentData.paymentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#0e6b7a] font-bold hover:underline"
-                >
-                  Buka Halaman Invoice Xendit ↗
-                </a>
-              </p>
-            )}
           </div>
 
-          <div className="pt-2 flex flex-col sm:flex-row gap-3">
-            {(paymentData.redirectUrl || paymentData.paymentUrl) && (
-              <a
-                href={paymentData.redirectUrl || paymentData.paymentUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full"
-              >
-                <Button variant="accent" size="md" className="w-full font-bold">
-                  Buka Halaman Pembayaran Xendit ↗
-                </Button>
-              </a>
-            )}
-          </div>
+          {(paymentData.redirectUrl || paymentData.paymentUrl) && (
+            <a
+              href={paymentData.redirectUrl || paymentData.paymentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full"
+            >
+              <Button variant="accent" size="md" className="w-full py-3 font-bold">
+                Buka Halaman Pembayaran Xendit
+              </Button>
+            </a>
+          )}
 
-          <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-[#5a6b78] space-y-1">
-            <p className="font-semibold text-[#16222b]">ℹ️ Catatan Verifikasi:</p>
+          <div className="p-3.5 bg-[#fafcfd] border border-[#e9eff3] rounded-lg text-[11px] text-[#5a6b78] space-y-1 leading-relaxed">
+            <p className="font-bold text-[#16222b]">Informasi Konfirmasi Pembayaran</p>
             <p>
-              Setelah Anda menyelesaikan pembayaran pada halaman Invoice Xendit, sistem akan secara otomatis memverifikasi callback token dan memperbarui status transaksi menjadi <strong>Lunas</strong> serta menerbitkan dokumen <strong>Perjanjian Kerja Sama (PKS)</strong>.
+              Setelah pembayaran berhasil diselesaikan pada halaman Xendit, status transaksi Anda akan diperbarui menjadi <strong>Lunas</strong> dan <strong>Surat Perjanjian Kerja Sama (PKS)</strong> siap diunduh.
             </p>
           </div>
         </div>
       )}
 
-      {/* Panel Khusus Demonstrasi Dosen / Sidang */}
-      <div className="p-4 rounded-xl border border-dashed border-[#0e6b7a]/50 bg-[#e7f3f5] space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-base">🛠️</span>
-            <div>
-              <h4 className="text-xs font-bold text-[#0a4a56]">
-                Mode Demonstrasi Pengujian (Khusus Sidang / Evaluasi Dosen)
-              </h4>
-              <p className="text-[11px] text-[#5a6b78]">
-                Digunakan jika webhook cloud Xendit tidak dapat menjangkau localhost tanpa tunnel publik.
-              </p>
-            </div>
-          </div>
+      {/* Demonstration Panel for Localhost Testing */}
+      <div className="p-4 rounded-xl border border-dashed border-[#0e6b7a]/50 bg-[#eef7f8] space-y-3">
+        <div>
+          <h4 className="text-xs font-bold text-[#0a4a56]">
+            Mode Simulasi Pengujian (Lingkungan Lokal)
+          </h4>
+          <p className="text-[11px] text-[#5a6b78] mt-0.5 leading-relaxed">
+            Gunakan tombol ini untuk menyimulasikan pelunasan pembayaran saat menguji aplikasi di komputer lokal.
+          </p>
         </div>
 
-        <div className="pt-1">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="w-full bg-white hover:bg-slate-50 border-[#0a4a56] text-[#0a4a56] font-bold text-xs"
-            onClick={handleSimulatePayment}
-            loading={isPending}
-            disabled={isPending}
-          >
-            ⚡ Simulasikan Pelunasan Webhook Xendit (Valid Callback Token) →
-          </Button>
-          <span className="text-[10px] text-[#5a6b78] block text-center mt-1.5">
-            Memicu webhook PAID resmi dengan x-callback-token valid, mengubah status lunas, dan menerbitkan kontrak sewa PKS secara instan.
-          </span>
-        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-full bg-white hover:bg-slate-50 border-[#0a4a56] text-[#0a4a56] font-bold text-xs py-2.5"
+          onClick={handleSimulatePayment}
+          loading={isPending}
+          disabled={isPending}
+        >
+          Simulasikan Pelunasan Pembayaran
+        </Button>
       </div>
     </div>
   );

@@ -364,10 +364,14 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link href="/admin/laporan">
             <Button variant="outline" size="sm" className="gap-1.5 bg-white">
-              <span>📊 Laporan &amp; Excel</span>
+              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18" />
+                <path d="m19 9-5 5-4-4-3 3" />
+              </svg>
+              <span>Laporan &amp; Excel</span>
             </Button>
           </Link>
           <Link href="/admin/aset/baru">

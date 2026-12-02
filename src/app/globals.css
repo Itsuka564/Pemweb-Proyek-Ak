@@ -1,10 +1,13 @@
 @import "tailwindcss";
 
 :root {
+  --teal-900: #062e36;
   --teal-700: #0a4a56;
   --teal-600: #0e6b7a;
   --teal-100: #d7edf0;
+  --teal-50: #eef7f8;
   --amber-500: #f2a33a;
+  --amber-600: #d9891e;
   --bg-app: #f4f7f9;
   --surface: #ffffff;
   --border-line: #d9e1e7;
@@ -23,6 +26,15 @@
   --badge-neutral-text: #3f4c57;
 }
 
+::selection {
+  background-color: var(--teal-100);
+  color: var(--teal-900);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--bg-app);
   color: var(--text-main);
@@ -30,6 +42,13 @@ body {
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tabular figures for pricing, dates, and financial tables */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Custom Utilities for Project Palette */
@@ -44,5 +63,16 @@ body {
 .text-muted-brand { color: #5a6b78; }
 
 .hero-gradient {
-  background: linear-gradient(115deg, #0a4a56, #0e6b7a);
+  background: linear-gradient(120deg, #073842 0%, #0a4a56 52%, #0e6b7a 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -118,7 +118,14 @@ async function VerificationDetailContent({ paramsPromise }) {
               {verification.signedFileUrl ? (
                 isPdf ? (
                   <div className="w-full text-center space-y-4 py-8">
-                    <div className="text-4xl">📄</div>
+                    <div className="w-12 h-12 rounded-xl bg-[#eef7f8] text-[#0a4a56] grid place-items-center mx-auto border border-[#d7edf0]">
+                      <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" x2="8" y1="13" y2="13" />
+                        <line x1="16" x2="8" y1="17" y2="17" />
+                      </svg>
+                    </div>
                     <p className="text-xs font-bold text-[#16222b]">Dokumen PDF: {verification.documentType}</p>
                     <a
                       href={verification.signedFileUrl}
@@ -152,7 +159,12 @@ async function VerificationDetailContent({ paramsPromise }) {
                 )
               ) : (
                 <div className="text-center p-8 space-y-2">
-                  <div className="text-4xl text-slate-400">🪪</div>
+                  <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 grid place-items-center mx-auto border border-slate-200">
+                    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect width="18" height="14" x="3" y="5" rx="2" />
+                      <path d="M7 15h4M15 11h2M15 15h2M7 11h2" />
+                    </svg>
+                  </div>
                   <p className="text-xs font-bold text-[#16222b]">
                     Dokumen Disimpan di Private Storage
                   </p>

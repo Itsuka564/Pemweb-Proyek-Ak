@@ -48,7 +48,7 @@ export default function VerificationForm() {
           className="w-full text-xs text-[#5a6b78] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#d7edf0] file:text-[#0e6b7a] hover:file:bg-[#0e6b7a] hover:file:text-white file:cursor-pointer cursor-pointer border border-[#c7d2da] rounded-lg p-2 bg-white"
         />
         <p className="text-[11px] text-[#5a6b78] mt-1">
-          * Dokumen akan disimpan pada penyimpanan terenkripsi private dan hanya diakses oleh Admin berwenang.
+          * Dokumen Anda disimpan secara aman dan hanya digunakan untuk keperluan verifikasi oleh pengelola.
         </p>
       </div>
 

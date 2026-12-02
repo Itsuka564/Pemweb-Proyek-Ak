@@ -213,9 +213,13 @@ export default function OccupancyCalendarView({
               <button
                 type="button"
                 onClick={() => setActiveBlockModal(null)}
-                className="text-slate-400 hover:text-slate-600 font-bold text-sm cursor-pointer"
+                aria-label="Tutup modal"
+                className="p-1.5 rounded-lg text-[#5a6b78] hover:text-[#16222b] hover:bg-slate-100 transition-colors cursor-pointer"
               >
-                ✕
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
               </button>
             </div>
 

@@ -2,10 +2,11 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-white text-[#5a6b78]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          <div className="md:col-span-2 space-y-3">
+    <footer className="mt-auto border-t border-[#d9e1e7] bg-white text-[#5a6b78]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#e9eff3]">
+          {/* Brand Column */}
+          <div className="md:col-span-5 space-y-3">
             <div className="flex items-center gap-2.5">
               <img
                 src="/logo.png"
@@ -15,46 +16,84 @@ export default function Footer() {
               <span className="font-extrabold text-base text-[#0a4a56]">SewaAset</span>
             </div>
             <p className="text-xs text-[#5a6b78] max-w-sm leading-relaxed">
-              Platform penyewaan aset terpadu untuk instansi dan perusahaan. Kelola pemesanan aset tanah, gedung pertemuan, dan ruangan secara efisien, aman, dan transparan.
+              Platform penyewaan aset properti, gedung pertemuan, lahan terbuka, dan ruang operasional dengan jadwal transparan, pembayaran terintegrasi, dan penerbitan kontrak PKS otomatis.
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h4 className="text-xs font-bold text-[#16222b] uppercase tracking-wider">Layanan</h4>
-            <ul className="space-y-1.5 text-xs">
+          {/* Platform Links */}
+          <div className="md:col-span-2 space-y-3">
+            <h4 className="text-xs font-bold text-[#16222b]">Eksplorasi</h4>
+            <ul className="space-y-2 text-xs">
+              <li>
+                <Link href="/" className="hover:text-[#0e6b7a] transition-colors">
+                  Beranda
+                </Link>
+              </li>
               <li>
                 <Link href="/katalog" className="hover:text-[#0e6b7a] transition-colors">
                   Katalog Aset
                 </Link>
               </li>
               <li>
-                <Link href="/masuk" className="hover:text-[#0e6b7a] transition-colors">
-                  Verifikasi Berkas
-                </Link>
-              </li>
-              <li>
-                <Link href="/panduan" className="hover:text-[#0e6b7a] transition-colors">
-                  Panduan Penyewaan
+                <Link href="/penyewa/ajukan" className="hover:text-[#0e6b7a] transition-colors">
+                  Ajukan Penyewaan
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="space-y-2.5">
-            <h4 className="text-xs font-bold text-[#16222b] uppercase tracking-wider">
-              Bantuan &amp; Kontak
-            </h4>
-            <div className="text-xs space-y-1.5 text-[#5a6b78]">
-              <p>Email: layanan@sewaaset.id</p>
-              <p>Jam Layanan: Senin – Jumat, 08.00 – 16.00 WIB</p>
-              <p>Pusat Layanan Pengelolaan Aset</p>
-            </div>
+          {/* Renter Account */}
+          <div className="md:col-span-2 space-y-3">
+            <h4 className="text-xs font-bold text-[#16222b]">Area Penyewa</h4>
+            <ul className="space-y-2 text-xs">
+              <li>
+                <Link href="/penyewa/dashboard" className="hover:text-[#0e6b7a] transition-colors">
+                  Dashboard Penyewa
+                </Link>
+              </li>
+              <li>
+                <Link href="/penyewa/verifikasi" className="hover:text-[#0e6b7a] transition-colors">
+                  Verifikasi &amp; Profil
+                </Link>
+              </li>
+              <li>
+                <Link href="/masuk" className="hover:text-[#0e6b7a] transition-colors">
+                  Masuk Akun
+                </Link>
+              </li>
+              <li>
+                <Link href="/daftar" className="hover:text-[#0e6b7a] transition-colors">
+                  Buat Akun Baru
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Governance & Payment */}
+          <div className="md:col-span-3 space-y-3">
+            <h4 className="text-xs font-bold text-[#16222b]">Standar Layanan</h4>
+            <ul className="space-y-2 text-xs text-[#5a6b78]">
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0e6b7a] shrink-0" />
+                <span>Kalender ketersediaan anti-bentrok</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0e6b7a] shrink-0" />
+                <span>Pembayaran mudah melalui Xendit</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0e6b7a] shrink-0" />
+                <span>Dokumen PKS terbit setelah pelunasan</span>
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© 2026 SewaAset. Hak cipta dilindungi undang-undang.</p>
-          <p className="text-slate-400">Layanan Pengelolaan &amp; Penyewaan Aset Resmi</p>
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5a6b78]">
+          <p>© 2026 SewaAset — Sistem Informasi Penyewaan Aset Kelompok 10.</p>
+          <p className="text-[11px]">
+            Seluruh proses penyewaan dan pembayaran tercatat secara resmi.
+          </p>
         </div>
       </div>
     </footer>

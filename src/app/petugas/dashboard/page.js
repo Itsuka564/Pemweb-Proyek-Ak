@@ -17,50 +17,68 @@ async function OfficerDashboardContent() {
     <div className="space-y-6">
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="p-4 flex items-center justify-between border-l-4 border-l-emerald-600">
+        <div className="bg-white border border-[#d9e1e7] rounded-xl p-5 flex items-center justify-between gap-3">
           <div>
-            <span className="text-[11px] font-bold text-[#5a6b78] uppercase block">
+            <span className="text-xs font-semibold text-[#5a6b78] block">
               Antrean Serah Terima
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl sm:text-3xl font-black text-emerald-700">
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#17633c] tabular-nums">
                 {String(stats.pendingHandovers).padStart(2, "0")}
               </span>
               <span className="text-xs text-[#5a6b78]">siap diserahkan</span>
             </div>
           </div>
-          <span className="text-2xl">🤝</span>
-        </Card>
+          <div className="w-10 h-10 rounded-xl bg-[#dff3e8] text-[#17633c] grid place-items-center shrink-0">
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m11 17 2 2a1 1 0 1 0 3-3" />
+              <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+              <path d="m21 3 1 11h-2" />
+              <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
+              <path d="M3 4h8" />
+            </svg>
+          </div>
+        </div>
 
-        <Card className="p-4 flex items-center justify-between border-l-4 border-l-amber-500">
+        <div className="bg-white border border-[#d9e1e7] rounded-xl p-5 flex items-center justify-between gap-3">
           <div>
-            <span className="text-[11px] font-bold text-[#5a6b78] uppercase block">
+            <span className="text-xs font-semibold text-[#5a6b78] block">
               Antrean Pengembalian
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl sm:text-3xl font-black text-amber-600">
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#7a5200] tabular-nums">
                 {String(stats.pendingReturns).padStart(2, "0")}
               </span>
               <span className="text-xs text-[#5a6b78]">perlu pemeriksaan</span>
             </div>
           </div>
-          <span className="text-2xl">🔄</span>
-        </Card>
+          <div className="w-10 h-10 rounded-xl bg-[#fff0cc] text-[#7a5200] grid place-items-center shrink-0">
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </div>
+        </div>
 
-        <Card className="p-4 flex items-center justify-between border-l-4 border-l-[#0e6b7a]">
+        <div className="bg-white border border-[#d9e1e7] rounded-xl p-5 flex items-center justify-between gap-3">
           <div>
-            <span className="text-[11px] font-bold text-[#5a6b78] uppercase block">
+            <span className="text-xs font-semibold text-[#5a6b78] block">
               Tugas Selesai
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl sm:text-3xl font-black text-[#0a4a56]">
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#0a4a56] tabular-nums">
                 {String(stats.completedTasks).padStart(2, "0")}
               </span>
               <span className="text-xs text-[#5a6b78]">aset dikembalikan</span>
             </div>
           </div>
-          <span className="text-2xl">📦</span>
-        </Card>
+          <div className="w-10 h-10 rounded-xl bg-[#d7edf0] text-[#0a4a56] grid place-items-center shrink-0">
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          </div>
+        </div>
       </div>
 
       {/* Urgent Tasks Queue Table */}
@@ -124,9 +142,9 @@ async function OfficerDashboardContent() {
                         <Button
                           variant={t.isHandoverPending ? "primary" : "accent"}
                           size="sm"
-                          className="text-xs py-1 px-3"
+                          className="text-xs py-1.5 px-3"
                         >
-                          {t.isHandoverPending ? "🤝 Catat Serah Terima" : "🔄 Cek Pengembalian"}
+                          {t.isHandoverPending ? "Catat Serah Terima" : "Cek Pengembalian"}
                         </Button>
                       </Link>
                     </td>
@@ -140,11 +158,11 @@ async function OfficerDashboardContent() {
 
       {/* SOP Panduan Operasional Petugas */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-2 text-xs text-emerald-950">
-          <h4 className="font-bold text-sm flex items-center gap-1.5 text-emerald-900">
-            <span>🤝</span> Prosedur Serah Terima (Handover)
+        <div className="p-5 bg-[#dff3e8]/50 border border-[#b8e4cd] rounded-xl space-y-2 text-xs text-[#17633c]">
+          <h4 className="font-bold text-sm text-[#17633c]">
+            Prosedur Serah Terima (Handover)
           </h4>
-          <ol className="list-decimal list-inside space-y-1 text-emerald-900/80">
+          <ol className="list-decimal list-inside space-y-1 text-[#17633c]/90">
             <li>Pastikan transaksi berstatus <strong>Sudah Dibayar (Lunas)</strong>.</li>
             <li>Periksa kondisi fisik fasilitas bersama penyewa sebelum menyerahkan kunci/akses.</li>
             <li>Catat kondisi awal (Baik, Perlu Pemeriksaan, atau Rusak) dan dokumentasikan via foto.</li>
@@ -152,9 +170,9 @@ async function OfficerDashboardContent() {
           </ol>
         </div>
 
-        <div className="p-4 bg-amber-50/60 border border-amber-200 rounded-xl space-y-2 text-xs text-amber-950">
-          <h4 className="font-bold text-sm flex items-center gap-1.5 text-amber-900">
-            <span>🔄</span> Prosedur Pengembalian (Return)
+        <div className="p-5 bg-[#fff0cc]/50 border border-[#fde199] rounded-xl space-y-2 text-xs text-[#7a5200]">
+          <h4 className="font-bold text-sm text-[#7a5200]">
+            Prosedur Pengembalian (Return)
           </h4>
           <ol className="list-decimal list-inside space-y-1 text-amber-900/80">
             <li>Inspeksi seluruh fasilitas aset (kebersihan, instalasi listrik, kunci, fisik).</li>

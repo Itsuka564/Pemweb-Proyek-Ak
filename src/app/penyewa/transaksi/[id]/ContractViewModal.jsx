@@ -43,10 +43,16 @@ export default function ContractViewModal({
       <Button
         variant="primary"
         size="sm"
-        className="font-bold"
+        className="font-bold gap-1.5"
         onClick={() => setIsOpen(true)}
       >
-        📄 Lihat Surat Perjanjian (PKS)
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" x2="8" y1="13" y2="13" />
+          <line x1="16" x2="8" y1="17" y2="17" />
+        </svg>
+        <span>Lihat Surat Perjanjian (PKS)</span>
       </Button>
 
       {isOpen && (
@@ -108,7 +114,7 @@ export default function ContractViewModal({
               </div>
 
               <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-950 text-[11px]">
-                Surat perjanjian ini sah dan berkekuatan hukum penuh, diterbitkan secara elektronik oleh Sistem Informasi Penyewaan Aset Kelompok 10 setelah pembayaran terverifikasi otomatis oleh payment gateway.
+                Surat perjanjian ini sah dan diterbitkan secara elektronik oleh SewaAset Kelompok 10 setelah pembayaran dinyatakan lunas.
               </div>
             </div>
 
@@ -122,9 +128,15 @@ export default function ContractViewModal({
                 <Button
                   variant="outline"
                   size="sm"
+                  className="gap-1.5"
                   onClick={() => window.print()}
                 >
-                  🖨️ Cetak / Simpan PDF
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect width="12" height="8" x="6" y="14" />
+                  </svg>
+                  <span>Cetak / Simpan PDF</span>
                 </Button>
                 <Button
                   variant="primary"

@@ -21,25 +21,25 @@ export default function ApplicationActionForm({ transactionId, currentStatus }) 
         <button
           type="button"
           onClick={() => setActiveTab("approve")}
-          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
             activeTab === "approve"
-              ? "bg-emerald-600 text-white shadow-xs"
-              : "bg-white text-slate-700 border border-[#d9e1e7] hover:bg-slate-50"
+              ? "bg-[#17633c] text-white"
+              : "bg-white text-[#16222b] border border-[#d9e1e7] hover:bg-slate-50"
           }`}
         >
-          ✓ Setujui Pengajuan Sewa
+          Setujui Pengajuan Sewa
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("reject")}
-          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
             activeTab === "reject"
-              ? "bg-rose-600 text-white shadow-xs"
-              : "bg-white text-slate-700 border border-[#d9e1e7] hover:bg-slate-50"
+              ? "bg-[#9c2222] text-white"
+              : "bg-white text-[#16222b] border border-[#d9e1e7] hover:bg-slate-50"
           }`}
         >
-          ✕ Tolak Pengajuan Sewa
+          Tolak Pengajuan Sewa
         </button>
       </div>
 
@@ -49,14 +49,14 @@ export default function ApplicationActionForm({ transactionId, currentStatus }) 
           <input type="hidden" name="transactionId" value={transactionId} />
 
           {approveState?.error && (
-            <div className="p-3.5 bg-red-50 border border-red-200 text-red-800 rounded-lg text-xs font-semibold">
-              ⚠️ {approveState.error}
+            <div className="p-3.5 bg-[#fadcdc] border border-[#f5b8b8] text-[#9c2222] rounded-lg text-xs font-semibold">
+              {approveState.error}
             </div>
           )}
 
           {approveState?.success && (
-            <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs font-semibold">
-              ✓ {approveState.message}
+            <div className="p-3.5 bg-[#dff3e8] border border-[#b8e4cd] text-[#17633c] rounded-lg text-xs font-semibold">
+              {approveState.message}
             </div>
           )}
 
@@ -105,14 +105,14 @@ export default function ApplicationActionForm({ transactionId, currentStatus }) 
           <input type="hidden" name="transactionId" value={transactionId} />
 
           {rejectState?.error && (
-            <div className="p-3.5 bg-red-50 border border-red-200 text-red-800 rounded-lg text-xs font-semibold">
-              ⚠️ {rejectState.error}
+            <div className="p-3.5 bg-[#fadcdc] border border-[#f5b8b8] text-[#9c2222] rounded-lg text-xs font-semibold">
+              {rejectState.error}
             </div>
           )}
 
           {rejectState?.success && (
-            <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg text-xs font-semibold">
-              ✓ {rejectState.message}
+            <div className="p-3.5 bg-[#fadcdc] border border-[#f5b8b8] text-[#9c2222] rounded-lg text-xs font-semibold">
+              {rejectState.message}
             </div>
           )}
 

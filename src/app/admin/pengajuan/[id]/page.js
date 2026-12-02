@@ -74,8 +74,12 @@ async function ApplicationDetailContent({ paramsPromise }) {
 
         <div className="flex items-center gap-2">
           {application.status === "menunggu_persetujuan" && (
-            <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-              <span>⏳</span> Menunggu Keputusan Admin
+            <span className="text-xs font-bold text-[#7a5200] bg-[#fff0cc] border border-[#fde199] px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5">
+              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>Menunggu Keputusan Admin</span>
             </span>
           )}
         </div>
@@ -83,19 +87,26 @@ async function ApplicationDetailContent({ paramsPromise }) {
 
       {/* Availability Notice Banner */}
       {availabilityCheck.available ? (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-3">
-          <span className="text-xl">✓</span>
-          <div className="text-xs text-emerald-950">
-            <p className="font-bold">Aset Siap & Kalender Tersedia</p>
+        <div className="p-4 bg-[#dff3e8] border border-[#b8e4cd] rounded-xl flex items-start gap-3">
+          <svg className="w-5 h-5 text-[#17633c] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          <div className="text-xs text-[#17633c]">
+            <p className="font-bold">Aset Siap &amp; Kalender Tersedia</p>
             <p className="mt-0.5">
               Pemeriksaan server mengonfirmasi seluruh {application.items.length} aset yang diajukan tidak mengalami bentrokan jadwal dengan penyewa lain pada periode kalender dan buffer persiapan operasional.
             </p>
           </div>
         </div>
       ) : (
-        <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-3">
-          <span className="text-xl">⚠️</span>
-          <div className="text-xs text-rose-950">
+        <div className="p-4 bg-[#fadcdc] border border-[#f5b8b8] rounded-xl flex items-start gap-3">
+          <svg className="w-5 h-5 text-[#9c2222] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" x2="12" y1="8" y2="12" />
+            <line x1="12" x2="12.01" y1="16" y2="16" />
+          </svg>
+          <div className="text-xs text-[#9c2222]">
             <p className="font-bold">Peringatan Bentrokan Jadwal (Double Booking Terdeteksi)</p>
             <p className="mt-0.5">
               {availabilityCheck.reason || "Salah satu aset telah memiliki blokir jadwal aktif pada tanggal tersebut."}

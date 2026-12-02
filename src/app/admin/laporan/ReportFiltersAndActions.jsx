@@ -110,13 +110,24 @@ export default function ReportFiltersAndActions({
             type="button"
             variant="outline"
             size="sm"
+            className="gap-1.5"
             onClick={() => window.print()}
           >
-            🖨️ Cetak / PDF
+            <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect width="12" height="8" x="6" y="14" />
+            </svg>
+            <span>Cetak / PDF</span>
           </Button>
           <a href={excelHref} download>
-            <Button type="button" variant="accent" size="sm" className="font-bold">
-              📥 Download Excel (.xlsx)
+            <Button type="button" variant="accent" size="sm" className="font-bold gap-1.5">
+              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" x2="12" y1="15" y2="3" />
+              </svg>
+              <span>Download Excel (.xlsx)</span>
             </Button>
           </a>
         </div>
